@@ -1,0 +1,6 @@
+*.exe
+main
+build/
+vscode/
+*.swp
+*.o
