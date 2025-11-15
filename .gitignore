@@ -1,6 +1,6 @@
 *.exe
 main
-build/
-vscode/
+/build/
+/vscode/
 *.swp
 *.o
