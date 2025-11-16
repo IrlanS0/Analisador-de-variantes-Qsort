@@ -3,8 +3,7 @@ CC = gcc
 CFLAGS = -Wall -g -std=c99
 LDFLAGS = -lm 
 
-# --- Detecção de Sistema (A Mágica) ---
-# --- Detecção de Sistema (A Mágica) ---
+# --- Detecção de Sistema ---
 EXECUTABLE = main
 # Assume comandos Unix por padrão
 RM = rm -f
@@ -22,16 +21,16 @@ ifeq ($(OS),Windows_NT)
 else
 	EXEC_PREFIX = ./
 endif
-# Fim do bloco ifeq (NÃO PODE ter espaço antes)
 # Fim do bloco ifeq
 
 # --- Arquivos do Projeto ---
-OUTPUT_DIR = = build
+OUTPUT_DIR = build
 
 # --- MUDANÇA: Definir TODOS os arquivos .c e .h ---
-SRCS = src/main.c src/hash_table.c src/mergesort.c #mudar depois !!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SRCS = src/main.c src/hash_table.c src/mergesort.c #mudar depois !!!!!!!!!!!!!!!!!!!!!!!!!!!!
+SRCS = src/main.c #mudar depois !!!!!!!!!!!!!!!!!!!!!!!!!!!!
 OBJS = $(SRCS:.c=.o)
-HDRS = structs.h hash_table.h mergesort.h #mudar depois !!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# HDRS = structs.h hash_table.h mergesort.h #mudar depois !!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 # --- Descoberta Automática de Testes ---
 INPUTS = $(wildcard tests/*.txt)
@@ -50,8 +49,8 @@ $(EXECUTABLE): $(OBJS)
 # --- NOVO: Regra de COMPILAÇÃO (Pattern Rule) ---
 # Como transformar CADA .c em um .o
 # Se qualquer header (HDRS) mudar, recompila o .o
-%.o: %.c $(HDRS)
-	$(CC) $(CFLAGS) -c $< -o $@
+# %.o: %.c $(HDRS)
+# 	$(CC) $(CFLAGS) -c $< -o $@
 
 # --- Regra de Teste ---
 test: all $(OUTPUTS)
