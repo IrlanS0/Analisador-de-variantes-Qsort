@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Carregue vetores inteiros e gere o mesmo arquivo de saída do programa em C.">
+  <title>Analisador Qsort</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #10100f;
+      --panel: #191816;
+      --field: #111110;
+      --line: #3c3228;
+      --text: #fff5eb;
+      --muted: #c6b7a8;
+      --orange: #ff943d;
+      --pale: #ffd0aa;
+      font: 100%/1.5 system-ui, sans-serif;
+      background: var(--background);
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    header {
+      border-bottom: 1px solid var(--line);
+      background: #15120f;
+    }
+    .masthead {
+      width: min(1160px, calc(100% - 40px));
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 62px;
+      font-weight: 760;
+    }
+    .mark {
+      padding: 2px 8px;
+      border: 1px solid #9b5528;
+      border-radius: 7px;
+      color: var(--orange);
+      font: 700 1.05rem/1.5 ui-monospace, monospace;
+    }
+    main { width: min(1160px, calc(100% - 40px)); margin: 42px auto; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.08; letter-spacing: -.045em; }
+    .lead { margin: 10px 0 26px; max-width: 57ch; color: var(--muted); }
+    .workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .panel {
+      min-width: 0;
+      padding: 20px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .panel h2 { margin-bottom: 4px; font-size: 1.17rem; }
+    .help { min-height: 3.2em; color: var(--muted); font-size: .9rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; min-height: 40px; }
+    button, .upload {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 7px 12px;
+      border: 1px solid #785035;
+      border-radius: 7px;
+      background: #251a13;
+      color: var(--pale);
+      cursor: pointer;
+      font: 700 .88rem/1.4 system-ui, sans-serif;
+    }
+    button:hover, .upload:hover { background: #39261a; }
+    button:disabled { opacity: .45; cursor: default; }
+    button.primary { background: var(--orange); border-color: var(--orange); color: #231206; }
+    button.primary:hover { background: #ffae6f; }
+    :is(button, textarea):focus-visible, input:focus-visible + .upload {
+      outline: 2px solid var(--orange);
+      outline-offset: 3px;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    textarea, pre {
+      display: block;
+      width: 100%;
+      height: 320px;
+      margin: 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--field);
+      color: var(--text);
+      font: .87rem/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    textarea { resize: vertical; }
+    pre { overflow: auto; }
+    pre.empty { color: var(--muted); }
+    .status { min-height: 2.6em; padding-top: 9px; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+    .error { color: #ffad84; }
+    @media (max-width: 720px) {
+      main { margin-top: 28px; }
+      .workspace { grid-template-columns: 1fr; }
+      textarea, pre { height: 240px; }
+    }
+    @media (max-width: 400px) {
+      main, .masthead { width: calc(100% - 24px); }
+      .panel { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="masthead"><span class="mark" aria-hidden="true">[ ]</span> Analisador Qsort</div></header>
+  <main>
+    <h1>Entrada e saída de vetores</h1>
+    <p class="lead">Abra um arquivo ou cole os dados para gerar a saída do programa em C. Os valores aparecem na ordem da entrada.</p>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="input-title">
+        <h2 id="input-title"><label for="input">Entrada</label></h2>
+        <p class="help" id="input-help">Informe a quantidade de vetores. Para cada vetor, informe o tamanho seguido dos valores inteiros.</p>
+        <div class="toolbar">
+          <input class="visually-hidden" type="file" id="file">
+          <label class="upload" for="file">Abrir arquivo</label>
+          <button type="button" id="sample">Usar exemplo</button>
+          <button class="primary" type="button" id="run">Processar</button>
+        </div>
+        <textarea id="input" aria-describedby="input-help" autocomplete="off" spellcheck="false" placeholder="2&#10;4&#10;8 -3 17 0&#10;3&#10;5 5 -1"></textarea>
+        <p class="status" id="file-status" role="status"></p>
+      </section>
+      <section class="panel" aria-labelledby="output-title">
+        <h2 id="output-title">Saída</h2>
+        <p class="help">Confira a saída formatada e baixe o resultado em um arquivo <code>.out</code>.</p>
+        <div class="toolbar">
+          <button type="button" id="download" disabled>Baixar resultado</button>
+        </div>
+        <pre tabindex="0" class="empty" id="output" aria-label="Saída do programa">Aguardando entrada.</pre>
+        <p class="status" id="status" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <script>
+    'use strict';
+
+    function processVectors(source) {
+      const numericField = /[\t\n\v\f\r ]*([+-]?\d+)/y;
+      let position = 0;
+
+      function nextInt(error) {
+        numericField.lastIndex = position;
+        const match = numericField.exec(source);
+        if (!match) throw new Error(error);
+        position = numericField.lastIndex;
+        return Number(match[1]);
+      }
+
+      function advanceCharacter() {
+        if (position < source.length) position++;
+      }
+
+      function readCount(error) {
+        const value = nextInt(error);
+        if (!Number.isInteger(value) || value < 0 || value > 4294967295) throw new Error(error);
+        advanceCharacter();
+        return value;
+      }
+
+      const vectorCount = readCount('Erro ao ler número de vetores.');
+      const lines = [];
+      let valueCount = 0;
+      for (let vector = 0; vector < vectorCount; vector++) {
+        const length = readCount('Erro ao ler o tamanho do vetor ' + vector + '.');
+        const values = [];
+        for (let index = 0; index < length; index++) {
+          const error = 'Vetor ' + vector + ', posição ' + index + ': erro ao ler o valor inteiro.';
+          const value = nextInt(error);
+          if (value < -2147483648 || value > 2147483647) throw new Error(error);
+          values.push(value);
+        }
+        advanceCharacter();
+        valueCount += length;
+        const contents = values.length ? values.join(' ') + ' ' : '';
+        lines.push('Vetor ' + vector + ' (Tamanho ' + length + '): [ ' + contents + ']\n');
+      }
+      return { vectorCount, valueCount, output: lines.join('') };
+    }
+
+    const byId = id => document.getElementById(id);
+    const input = byId('input');
+    const output = byId('output');
+    const status = byId('status');
+    const fileStatus = byId('file-status');
+    const download = byId('download');
+    const format = new Intl.NumberFormat('pt-BR');
+    const byteLimit = 16 * 1024 * 1024;
+    const sample = '2\n4\n8 -3 17 0\n3\n5 5 -1\n';
+    let lastOutput;
+    let fileName = 'resultado.out';
+    let inputVersion = 0;
+
+    function clearResult() {
+      lastOutput = undefined;
+      download.disabled = true;
+      output.textContent = 'Aguardando entrada.';
+      output.classList.add('empty');
+      status.textContent = '';
+      status.classList.remove('error');
+    }
+
+    function run() {
+      clearResult();
+      try {
+        if (new Blob([input.value]).size > byteLimit) throw new Error('Use uma entrada de até 16 MB.');
+        const result = processVectors(input.value);
+        lastOutput = result.output;
+        output.textContent = result.output || 'Saída vazia.';
+        output.classList.toggle('empty', !result.output);
+        status.textContent = 'Vetores lidos: ' + format.format(result.vectorCount)
+          + ' · Valores lidos: ' + format.format(result.valueCount) + '.';
+        download.disabled = false;
+      } catch (error) {
+        status.textContent = error.message;
+        status.classList.add('error');
+      }
+    }
+
+    input.addEventListener('input', () => {
+      inputVersion++;
+      fileStatus.textContent = '';
+      fileName = 'resultado.out';
+      clearResult();
+    });
+
+    byId('sample').addEventListener('click', () => {
+      inputVersion++;
+      input.value = sample;
+      fileName = 'exemplo.out';
+      fileStatus.textContent = 'Entrada de exemplo.';
+      run();
+    });
+
+    byId('file').addEventListener('change', async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const version = ++inputVersion;
+      event.target.value = '';
+      clearResult();
+      fileStatus.textContent = 'Lendo arquivo…';
+      try {
+        if (file.size > byteLimit) throw new Error('Use um arquivo de até 16 MB.');
+        const contents = await file.text();
+        if (version !== inputVersion) return;
+        input.value = contents;
+        fileName = file.name.replace(/\.[^.]+$/, '') + '.out';
+        fileStatus.textContent = file.name;
+        run();
+      } catch (error) {
+        if (version === inputVersion) fileStatus.textContent = error.message;
+      }
+    });
+
+    byId('run').addEventListener('click', run);
+    download.addEventListener('click', () => {
+      if (lastOutput === undefined) return;
+      const url = URL.createObjectURL(new Blob([lastOutput], { type: 'text/plain;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  </script>
+</body>
+</html>
